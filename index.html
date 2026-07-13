@@ -1,0 +1,1065 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WEM Studio Build — Equipment Recommendations · Zah Brand Solutions</title>
+  <style>
+    :root {
+      --ink: #17202a;
+      --muted: #66707d;
+      --paper: #fffdf8;
+      --line: #d9dfdd;
+      --green: #1d8f6f;
+      --teal: #22a6b3;
+      --coral: #f05d5e;
+      --gold: #f4b942;
+      --blue: #3c6df0;
+      --charcoal: #263238;
+      --shadow: 0 18px 42px rgba(23, 32, 42, 0.14);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; color-scheme: light; overflow-x: hidden; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        linear-gradient(135deg, rgba(244,185,66,0.16), rgba(34,166,179,0) 30%),
+        linear-gradient(315deg, rgba(240,93,94,0.12), rgba(29,143,111,0) 32%),
+        var(--paper);
+      overflow-x: hidden;
+    }
+    a { color: inherit; }
+
+    .progress {
+      position: fixed; inset: 0 0 auto; height: 5px; z-index: 20;
+      background: linear-gradient(90deg, var(--green), var(--teal), var(--gold), var(--coral));
+      transform-origin: left; transform: scaleX(0);
+    }
+
+    .nav {
+      position: sticky; top: 0; z-index: 10;
+      display: flex; justify-content: center; gap: 8px; padding: 10px;
+      background: rgba(255, 253, 248, 0.85); backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(38, 50, 56, 0.1);
+    }
+    .nav a {
+      padding: 9px 12px; border-radius: 999px; text-decoration: none;
+      font-size: 13px; font-weight: 750; color: var(--muted);
+    }
+    .nav a:hover, .nav a.active { color: var(--ink); background: rgba(29, 143, 111, 0.12); }
+
+    .section {
+      position: relative;
+      padding: clamp(56px, 8vh, 84px) clamp(20px, 5vw, 72px);
+      border-bottom: 1px solid rgba(38, 50, 56, 0.12);
+      overflow: hidden;
+    }
+    .wrap { position: relative; z-index: 1; width: min(1180px, 100%); margin: 0 auto; }
+
+    .section.gear-field::before, .section.gear-field::after {
+      content: ""; position: absolute; z-index: 0;
+      width: var(--gear-size, 360px); aspect-ratio: 1;
+      background: var(--gear-color, var(--charcoal)); opacity: 0.08; pointer-events: none;
+      transform: rotate(var(--gear-rotate, 0deg));
+      clip-path: polygon(50% 0%, 57% 12%, 68% 5%, 74% 18%, 88% 15%, 88% 30%, 100% 37%, 91% 50%, 100% 63%, 88% 70%, 88% 85%, 74% 82%, 68% 95%, 57% 88%, 50% 100%, 43% 88%, 32% 95%, 26% 82%, 12% 85%, 12% 70%, 0% 63%, 9% 50%, 0% 37%, 12% 30%, 12% 15%, 26% 18%, 32% 5%, 43% 12%);
+      mask: radial-gradient(circle, transparent 0 28%, #000 29% 100%);
+      -webkit-mask: radial-gradient(circle, transparent 0 28%, #000 29% 100%);
+    }
+    .section.gear-field::before { right: -110px; top: 12%; }
+    .section.gear-field::after { left: -130px; bottom: 8%; width: calc(var(--gear-size, 360px) * 0.62); --gear-rotate: 18deg; }
+
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 10px; margin: 0 0 18px;
+      color: var(--green); font-weight: 850; text-transform: uppercase; font-size: 13px;
+    }
+    .eyebrow::before { content: ""; width: 34px; height: 3px; background: var(--green); border-radius: 99px; }
+
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { max-width: 980px; font-size: clamp(36px, 4.6vw, 60px); line-height: 1.02; margin-bottom: 22px; text-wrap: balance; }
+    h2 { font-size: clamp(28px, 3.8vw, 46px); line-height: 1.06; margin-bottom: 20px; text-wrap: balance; max-width: 22ch; }
+    h3 { font-size: 21px; line-height: 1.15; margin-bottom: 10px; }
+    .lead { max-width: 720px; font-size: clamp(16px, 1.8vw, 20px); line-height: 1.5; color: #3e4954; margin-bottom: 26px; }
+
+    .hero { background: linear-gradient(90deg, rgba(255,253,248,0.95) 0%, rgba(255,253,248,0.85) 44%, rgba(255,253,248,0.4) 100%), var(--paper); }
+    .hero .split { align-items: center; }
+    .brand-logo { display: block; width: min(180px, 42vw); height: auto; margin-bottom: 20px; user-select: none; filter: drop-shadow(0 12px 24px rgba(23, 32, 42, 0.08)); }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+    .chip {
+      display: inline-flex; align-items: center; min-height: 34px; padding: 8px 13px;
+      border: 1px solid rgba(38, 50, 56, 0.16); border-radius: 999px;
+      background: rgba(255, 253, 248, 0.72); font-weight: 750; font-size: 13px; color: #36424d;
+    }
+
+    .checks { list-style: none; margin: 0 0 26px; padding: 0; display: grid; gap: 12px; max-width: 620px; }
+    .checks li { position: relative; padding-left: 34px; font-size: clamp(15px, 1.7vw, 18px); line-height: 1.45; color: #2c3945; font-weight: 550; }
+    .checks li::before {
+      content: "✓"; position: absolute; left: 0; top: 0;
+      width: 24px; height: 24px; display: grid; place-items: center;
+      background: rgba(29,143,111,0.14); color: var(--green); font-weight: 900; border-radius: 50%; font-size: 13px;
+    }
+
+    .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 0.82fr); gap: clamp(32px, 6vw, 82px); align-items: center; }
+
+    .button {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 50px; padding: 0 22px; border-radius: 999px;
+      background: var(--gold); color: var(--ink); text-decoration: none;
+      font-weight: 950; white-space: nowrap; font-size: 15px;
+    }
+    .button.green { background: var(--green); color: #fff; }
+    .button.ghost { background: transparent; border: 2px solid rgba(38,50,56,0.22); }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+
+    /* site teaser mockup */
+    .site-teaser { position: relative; display: block; width: min(500px, 86vw); text-decoration: none; cursor: pointer; text-align: center; animation: teaserFloat 6s ease-in-out infinite; transition: transform .35s cubic-bezier(.2,.8,.2,1); margin: 0 auto; }
+    .site-teaser:hover { transform: translateY(-8px); animation-play-state: paused; }
+    @keyframes teaserFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+    .browser-mock { position: relative; z-index: 1; display:block; border-radius: 16px; overflow: hidden; background: #fff; border: 1px solid rgba(16,24,40,.06); transition: box-shadow .35s ease; box-shadow: 0 2px 4px rgba(16,24,40,.05), 0 16px 32px -10px rgba(16,24,40,.22), 0 40px 72px -24px rgba(16,24,40,.38); }
+    .site-teaser:hover .browser-mock { box-shadow: 0 4px 8px rgba(16,24,40,.06), 0 22px 44px -12px rgba(16,24,40,.28), 0 54px 90px -28px rgba(16,24,40,.44); }
+    .browser-bar { display: flex; align-items: center; gap: 10px; padding: 12px 15px; background: linear-gradient(#fcfcfd, #f1f1f4); border-bottom: 1px solid rgba(16,24,40,.07); }
+    .browser-bar i { width: 12px; height: 12px; border-radius: 50%; display: block; }
+    .browser-bar .r { background: #ff5f57; } .browser-bar .y { background: #febc2e; } .browser-bar .g { background: #28c840; }
+    .browser-bar .url { margin-left: 4px; flex: 1; display: flex; align-items: center; gap: 7px; background: #fff; border: 1px solid rgba(16,24,40,.09); border-radius: 8px; padding: 7px 13px; font-size: 12.5px; color: #667085; font-weight: 500; }
+    .browser-bar .url svg { width: 12px; height: 12px; flex: 0 0 auto; stroke: #98a2b3; fill: none; stroke-width: 2; }
+    .browser-mock > img { display: block; width: 100%; aspect-ratio: 16/10; object-fit: cover; object-position: top center; }
+    .teaser-cta { display: inline-flex; align-items: center; gap: .5em; margin-top: 16px; background: var(--green); color: #fff; font-weight: 900; font-size: 13.5px; padding: 12px 22px; border-radius: 100px; box-shadow: 0 10px 24px rgba(29,143,111,.4); }
+    .teaser-tag { position: absolute; top: -13px; right: -8px; z-index: 3; background: var(--gold); color: #3a2b0c; font-weight: 900; font-size: 12px; padding: 7px 14px; border-radius: 100px; transform: rotate(5deg); box-shadow: 0 8px 18px rgba(244,185,66,.45); }
+    .teaser-note { margin: 14px auto 0; font-size: 13px; color: var(--muted); max-width: 42ch; line-height: 1.5; }
+
+    /* panels & cards */
+    .panel { border: 1px solid rgba(38, 50, 56, 0.14); border-radius: 10px; background: rgba(255, 253, 248, 0.8); box-shadow: var(--shadow); overflow: hidden; }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 18px; min-height: 54px; padding: 16px 18px; border-bottom: 1px solid rgba(38, 50, 56, 0.12); background: rgba(255,255,255,0.6); font-weight: 850; }
+    .panel-body { padding: clamp(18px, 3vw, 30px); }
+
+    /* numbers section */
+    .big3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 30px 0 10px; }
+    .big3 .n {
+      padding: 26px 22px; border-radius: 10px; background: #fff;
+      border: 1px solid rgba(38, 50, 56, 0.12); text-align: center;
+    }
+    .big3 .n b { display: block; font-size: clamp(30px, 4.6vw, 52px); line-height: 1; color: var(--green); letter-spacing: -0.01em; }
+    .big3 .n.dark { background: var(--charcoal); border-color: var(--charcoal); }
+    .big3 .n.dark b { color: var(--gold); }
+    .big3 .n.dark span { color: rgba(255,255,255,0.72); }
+    .big3 .n span { display: block; margin-top: 10px; color: var(--muted); font-weight: 750; font-size: 13.5px; line-height: 1.35; }
+
+    .anchor-strip {
+      margin: 26px 0; padding: 18px 22px; border-radius: 10px;
+      background: rgba(244, 185, 66, 0.14); border: 1px solid rgba(244, 185, 66, 0.5);
+      font-size: 15px; line-height: 1.6; color: #4a3d20; max-width: 900px;
+    }
+    .anchor-strip b { color: #2e2610; }
+
+    .paths { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 30px; align-items: stretch; }
+    .path { border-radius: 10px; border: 1px solid rgba(38, 50, 56, 0.14); background: #fff; padding: 26px; display: flex; flex-direction: column; }
+    .path.featured { background: var(--charcoal); color: #fff; border-color: var(--charcoal); box-shadow: var(--shadow); }
+    .path h3 { font-size: 22px; }
+    .path .sub { color: var(--muted); font-size: 14px; margin-bottom: 18px; line-height: 1.5; }
+    .path.featured .sub { color: rgba(255,255,255,0.72); }
+    .sched { list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 0; }
+    .sched li { display: flex; justify-content: space-between; gap: 14px; padding: 12px 0; border-bottom: 1px dashed rgba(38,50,56,0.18); font-size: 14.5px; align-items: baseline; }
+    .path.featured .sched li { border-color: rgba(255,255,255,0.16); }
+    .sched li span { color: var(--muted); line-height: 1.4; }
+    .path.featured .sched li span { color: rgba(255,255,255,0.72); }
+    .sched li b { font-size: 19px; white-space: nowrap; color: var(--green); }
+    .path.featured .sched li b { color: var(--gold); }
+    .path .foot { margin-top: auto; font-size: 13px; color: var(--muted); line-height: 1.55; }
+    .path.featured .foot { color: rgba(255,255,255,0.66); }
+
+    .safety {
+      margin-top: 22px; padding: 18px 22px; border-radius: 10px;
+      background: rgba(29, 143, 111, 0.1); border: 1px solid rgba(29, 143, 111, 0.35);
+      font-size: 15px; line-height: 1.6; color: #1d4436; max-width: 900px;
+    }
+    .safety b { color: #123227; }
+
+    /* findings */
+    .findings { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 30px; }
+    .finding { padding: 22px; border-radius: 10px; background: #fff; border: 1px solid rgba(38, 50, 56, 0.12); }
+    .finding b { display: block; font-size: 16.5px; margin-bottom: 8px; }
+    .finding p { color: var(--muted); font-size: 14px; line-height: 1.5; margin: 0; }
+    .flag {
+      margin-top: 18px; padding: 24px 26px; border-radius: 10px;
+      background: linear-gradient(90deg, rgba(244,185,66,0.16), rgba(255,253,248,0.6));
+      border: 1px solid rgba(244, 185, 66, 0.55);
+    }
+    .flag .tag { display: inline-block; font-size: 11px; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; color: #8a6a1d; margin-bottom: 8px; }
+    .flag b { font-size: 18px; line-height: 1.35; display: block; margin-bottom: 8px; }
+    .flag p { margin: 0; color: #4c5560; line-height: 1.55; font-size: 15px; }
+
+    .still { margin-top: 26px; }
+    .still h3 { margin-bottom: 14px; }
+    .still ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 22px; max-width: 860px; }
+    .still li { position: relative; padding-left: 24px; color: #4c5560; font-size: 14.5px; line-height: 1.5; }
+    .still li::before { content: ""; position: absolute; left: 0; top: 0.5em; width: 9px; height: 9px; border-radius: 50%; background: var(--coral); }
+
+    /* build grid */
+    .buildgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 30px; }
+    .bcard { padding: 20px; border-radius: 10px; background: #fff; border: 1px solid rgba(38, 50, 56, 0.12); min-height: 150px; }
+    .bcard .ic { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; margin-bottom: 14px; color: #fff; font-weight: 950; font-size: 15px; background: var(--c, var(--green)); }
+    .bcard b { display: block; font-size: 15.5px; line-height: 1.25; margin-bottom: 7px; }
+    .bcard p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
+
+    /* protection */
+    .pillars { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 30px; }
+    .pillar { padding: 24px; border-radius: 10px; background: var(--charcoal); color: #fff; }
+    .pillar b { display: block; font-size: 17px; margin-bottom: 8px; color: var(--gold); }
+    .pillar p { margin: 0; color: rgba(255,255,255,0.78); font-size: 14.5px; line-height: 1.55; }
+    .headsup { margin-top: 18px; padding: 18px 22px; border-radius: 10px; background: rgba(255,255,255,0.74); border: 1px solid rgba(38,50,56,0.14); font-size: 14.5px; line-height: 1.6; color: #42505d; max-width: 900px; }
+
+    details.acc { margin-top: 12px; border: 1px solid rgba(38, 50, 56, 0.12); border-radius: 10px; background: rgba(255, 255, 255, 0.85); overflow: hidden; }
+    details.acc summary { display: flex; justify-content: space-between; align-items: center; gap: 18px; padding: 17px 20px; cursor: pointer; font-weight: 850; list-style: none; font-size: 15.5px; }
+    details.acc summary::-webkit-details-marker { display: none; }
+    details.acc summary::after { content: "+"; display: grid; place-items: center; flex: 0 0 28px; width: 28px; height: 28px; border-radius: 50%; color: #fff; background: var(--green); font-size: 19px; line-height: 1; }
+    details.acc[open] summary::after { content: "–"; }
+    details.acc .inner { padding: 0 20px 20px; color: #394651; font-size: 14.5px; line-height: 1.65; }
+    details.acc .inner ul { padding-left: 18px; margin: 0; }
+    details.acc .inner li { margin-bottom: 8px; }
+
+    /* proof */
+    .proofgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 30px; }
+    .pcard { overflow: hidden; border-radius: 10px; border: 1px solid rgba(38, 50, 56, 0.12); background: #fff; text-decoration: none; transition: transform 180ms ease, box-shadow 180ms ease; }
+    .pcard:hover { transform: translateY(-3px); box-shadow: 0 14px 34px rgba(23, 32, 42, 0.12); }
+    .pcard img { display: block; width: 100%; aspect-ratio: 16/10; object-fit: cover; background: #eef1f4; }
+    .pcard div { padding: 13px; }
+    .pcard strong { display: block; color: var(--ink); line-height: 1.2; font-size: 14.5px; }
+    .pcard span { display: block; margin-top: 5px; color: var(--muted); font-size: 12px; font-weight: 700; line-height: 1.4; }
+
+    /* timeline */
+    .timeline { display: grid; grid-template-columns: repeat(6, 1fr); gap: 13px; margin-top: 32px; }
+    .phase { position: relative; min-height: 210px; padding: 17px; border-radius: 10px; background: #fff; border: 1px solid rgba(38, 50, 56, 0.12); overflow: hidden; }
+    .phase::before { content: ""; position: absolute; inset: 0 0 auto; height: 7px; background: var(--phase, var(--green)); }
+    .phase b { display: block; margin: 8px 0 10px; font-size: 12.5px; color: var(--muted); }
+    .phase strong { display: block; font-size: 16.5px; line-height: 1.15; margin-bottom: 10px; }
+    .phase p { color: var(--muted); line-height: 1.45; font-size: 13px; margin: 0; }
+
+    .datebox {
+      margin-top: 26px; padding: 20px 24px; border-radius: 10px;
+      background: #fff; border: 1px solid rgba(38,50,56,0.14);
+      display: flex; flex-wrap: wrap; gap: 18px 34px; align-items: center; font-size: 15px;
+    }
+    .datebox b { color: var(--green); }
+
+    /* close */
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 30px 0; }
+    .step { padding: 24px; border-radius: 10px; background: #fff; border: 1px solid rgba(38, 50, 56, 0.12); }
+    .step .num { font-size: 26px; font-weight: 950; color: var(--gold); }
+    .step b { display: block; margin: 8px 0 6px; font-size: 16.5px; }
+    .step p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+    .close-box {
+      display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: center;
+      padding: clamp(22px, 4vw, 42px); border-radius: 10px;
+      background: var(--charcoal); color: #fff; box-shadow: var(--shadow); margin-top: 8px;
+    }
+    .close-box p { margin: 0; color: rgba(255,255,255,0.8); font-size: 17px; line-height: 1.55; }
+    .small-print { margin-top: 16px; padding: 14px; border-radius: 10px; color: #55616d; background: rgba(255,255,255,0.68); border: 1px solid rgba(38, 50, 56, 0.1); font-size: 12.5px; line-height: 1.55; }
+
+    .fade-up { opacity: 0; transform: translateY(22px); transition: opacity 700ms ease, transform 700ms ease; }
+    .in-view .fade-up, .fade-up.in-view { opacity: 1; transform: none; }
+
+    /* editor */
+    /* ===== live-canvas editor ===== */
+    #edToggle { position: fixed; right: 0; bottom: 22px; z-index: 60; width: 34px; height: 42px; border: 1px solid rgba(38,50,56,0.18); border-right: 0; border-radius: 8px 0 0 8px; background: rgba(255,253,248,0.8); color: var(--muted); font-size: 17px; cursor: pointer; opacity: .5; backdrop-filter: blur(8px); }
+    #edToggle:hover { opacity: 1; }
+    body.editing #edToggle { display: none; }
+    #edBar { position: fixed; top: 12px; left: 50%; transform: translate(-50%, -160%); z-index: 62; display: flex; align-items: center; gap: 4px; padding: 4px 6px; border-radius: 10px; background: rgba(255,255,255,.97); border: 1px solid rgba(17,24,39,.1); box-shadow: 0 6px 22px rgba(17,24,39,.1); backdrop-filter: blur(10px); transition: transform .3s cubic-bezier(.2,.8,.2,1); }
+    body.editing #edBar { transform: translate(-50%, 0); }
+    #edBar button { display: inline-flex; align-items: center; height: 28px; padding: 0 11px; border: 0; border-radius: 7px; background: transparent; color: #4b5563; font: 600 12.5px Inter, sans-serif; cursor: pointer; }
+    #edBar button:hover:not(:disabled) { background: rgba(17,24,39,.06); color: #111827; }
+    #edBar button.primary { background: #111827; color: #fff; }
+    #edBar button.primary:hover { background: #000; color: #fff; }
+    #edBar button:disabled { opacity: .3; cursor: default; }
+    #edBar .ic { width: 28px; padding: 0; justify-content: center; font-size: 15px; }
+    #edBar .status { color: #9ca3af; font: 600 10.5px Inter, sans-serif; letter-spacing: .05em; text-transform: uppercase; padding: 0 5px; min-width: 52px; text-align: center; }
+    #edBar .sep { width: 1px; height: 16px; background: rgba(17,24,39,.1); margin: 0 2px; }
+    .edbub { position: fixed; z-index: 63; display: none; flex-direction: column; padding: 3px; border-radius: 9px; background: rgba(255,255,255,.98); border: 1px solid rgba(17,24,39,.1); box-shadow: 0 8px 26px rgba(17,24,39,.14); backdrop-filter: blur(10px); }
+    .edbub.show { display: flex; }
+    .edbub .ed-row { display: flex; align-items: center; gap: 1px; }
+    .edbub .ed-row.extra { display: none; margin-top: 3px; padding-top: 3px; border-top: 1px solid rgba(17,24,39,.08); }
+    .edbub.more .ed-row.extra { display: flex; }
+    .edbub button { width: 27px; height: 27px; display: grid; place-items: center; border: 0; border-radius: 6px; background: transparent; color: #4b5563; cursor: pointer; font: 700 13px Georgia, serif; padding: 0; }
+    .edbub button:hover { background: rgba(17,24,39,.06); color: #111827; }
+    .edbub button.on { background: rgba(17,24,39,.1); color: #111827; }
+    .edbub button.txt { width: auto; padding: 0 9px; font: 600 11.5px Inter, sans-serif; }
+    .edbub button svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .edbub .sep { width: 1px; height: 15px; margin: 0 3px; background: rgba(17,24,39,.08); }
+    .edbub .lab { padding: 0 8px; font: 600 10.5px Inter, sans-serif; color: #9ca3af; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; }
+    .edbub .chev { transition: transform .25s; }
+    .edbub.more .chev { transform: rotate(180deg); }
+    .edbub select { height: 27px; border: 0; border-radius: 6px; background: transparent; color: #4b5563; font: 600 11.5px Inter, sans-serif; padding: 0 2px; cursor: pointer; max-width: 86px; }
+    .edbub select:hover { background: rgba(17,24,39,.06); }
+    .edbub input[type="range"] { width: 92px; height: 27px; accent-color: #111827; cursor: pointer; }
+    .edbub .swatch { position: relative; width: 27px; height: 27px; border-radius: 6px; overflow: hidden; display: inline-block; }
+    .edbub .swatch:hover { background: rgba(17,24,39,.06); }
+    .edbub .swatch input { position: absolute; inset: -20%; width: 140%; height: 140%; border: 0; padding: 0; cursor: pointer; background: transparent; opacity: 0; }
+    .edbub .swatch::after { content: var(--swch, "A"); position: absolute; inset: 0; display: grid; place-items: center; color: #4b5563; font: 700 12px Georgia; pointer-events: none; box-shadow: inset 0 -3px 0 var(--sw, #9ca3af); }
+    body.editing [data-ed] { outline: 1px dashed rgba(17,24,39,.18); outline-offset: 3px; border-radius: 4px; }
+    body.editing [data-ed]:hover { outline-color: rgba(17,24,39,.4); }
+    body.editing [data-ed]:focus { outline: 1.5px solid rgba(17,24,39,.55); background: rgba(255,255,255,.5); }
+    body.editing .ed-hov { outline: 1px dashed rgba(17,24,39,.35) !important; outline-offset: 4px; }
+    .ed-sel { outline: 1.5px solid rgba(17,24,39,.6) !important; outline-offset: 4px; }
+    main [data-ed] img, main img.ed-img { max-width: 100%; height: auto; border-radius: 8px; }
+    .ed-video { position: relative; width: 100%; max-width: 640px; margin: 16px auto; border-radius: 10px; overflow: hidden; aspect-ratio: 16/9; box-shadow: var(--shadow); }
+    .ed-video iframe, .ed-video video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    @media (max-width: 640px) { #edBubble { max-width: calc(100vw - 16px); } }
+
+    @media (max-width: 980px) {
+      .nav { overflow-x: auto; overflow-y: hidden; justify-content: flex-start; flex-wrap: nowrap; gap: 6px; padding: 8px 16px; -webkit-overflow-scrolling: touch; scrollbar-width: none; -webkit-mask: linear-gradient(90deg, transparent, #000 20px, #000 calc(100% - 20px), transparent); mask: linear-gradient(90deg, transparent, #000 20px, #000 calc(100% - 20px), transparent); }
+      .nav::-webkit-scrollbar { display: none; }
+      .nav a { flex: 0 0 auto; white-space: nowrap; }
+      .split { grid-template-columns: 1fr; }
+      .big3, .findings, .steps, .proofgrid { grid-template-columns: 1fr 1fr; }
+      .buildgrid { grid-template-columns: 1fr 1fr; }
+      .timeline { grid-template-columns: 1fr 1fr; }
+      .paths, .pillars { grid-template-columns: 1fr; }
+      .still ul { grid-template-columns: 1fr; }
+      .close-box { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .section { padding: 60px 16px; min-height: auto; }
+      .big3, .findings, .steps, .proofgrid, .buildgrid, .timeline { grid-template-columns: 1fr; }
+      .big3 .n b { font-size: 38px; }
+    }
+  
+    /* ===== product recommendation cards ===== */
+    .prod-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 30px; }
+    .prod { display: flex; flex-direction: column; border: 1px solid rgba(38, 50, 56, 0.12); border-radius: 10px; background: #fff; overflow: hidden; box-shadow: 0 8px 22px rgba(23, 32, 42, 0.06); transition: transform 180ms ease, box-shadow 180ms ease; }
+    .prod:hover { transform: translateY(-3px); box-shadow: 0 16px 36px rgba(23, 32, 42, 0.13); }
+    .prod-ph { background: #fff; border-bottom: 1px solid rgba(38, 50, 56, 0.08); aspect-ratio: 4 / 3; display: grid; place-items: center; padding: 22px; }
+    .prod-ph img { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .prod-body { padding: 20px; display: flex; flex-direction: column; flex: 1; }
+    .prod-meta { display: flex; align-items: center; gap: 10px; margin-bottom: 11px; }
+    .prod-idx { font-weight: 900; font-size: 12px; color: var(--muted); letter-spacing: 0.08em; }
+    .tag { display: inline-block; font-size: 11px; font-weight: 900; letter-spacing: 0.05em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; }
+    .tag.rec { background: rgba(29, 143, 111, 0.14); color: var(--green); }
+    .tag.opt { background: rgba(34, 166, 179, 0.16); color: #10727c; }
+    .tag.pick { background: rgba(60, 109, 240, 0.12); color: var(--blue); }
+    .tag.warn { background: rgba(244, 185, 66, 0.22); color: #8a6a1d; }
+    .prod h3 { font-size: 18px; margin-bottom: 8px; line-height: 1.2; }
+    .prod p { color: var(--muted); font-size: 14px; line-height: 1.55; margin: 0 0 18px; }
+    .prod-cta { margin-top: auto; align-self: flex-start; min-height: 42px; font-size: 13.5px; padding: 0 18px; }
+    /* hero centerpiece art */
+    .hero-art { position: relative; width: min(460px, 86vw); margin: 0 auto; animation: teaserFloat 6s ease-in-out infinite; }
+    .hero-art figure { margin: 0; border-radius: 16px; overflow: hidden; background: #fff; border: 1px solid rgba(16, 24, 40, 0.06); box-shadow: 0 2px 4px rgba(16, 24, 40, 0.05), 0 16px 32px -10px rgba(16, 24, 40, 0.22), 0 40px 72px -24px rgba(16, 24, 40, 0.38); }
+    .hero-art img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: #fff; padding: 24px; }
+    .hero-art figcaption { padding: 14px 16px; font-weight: 750; font-size: 13.5px; color: #36424d; border-top: 1px solid rgba(16, 24, 40, 0.06); text-align: center; }
+    @media (max-width: 980px) { .prod-grid { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 560px) { .prod-grid { grid-template-columns: 1fr; } }
+
+  </style>
+</head>
+<body>
+  <div class="progress" aria-hidden="true"></div>
+
+  <nav class="nav" aria-label="Proposal sections">
+    <a href="#overview">Overview</a>
+    <a href="#branding">Set &amp; Branding</a>
+    <a href="#camera">Camera</a>
+    <a href="#workstation">Workstation</a>
+    <a href="#power">Power &amp; Cabling</a>
+    <a href="#notes">Notes</a>
+  </nav>
+
+  <main>
+    <!-- ============ OVERVIEW ============ -->
+    <section class="section hero gear-field" id="overview" style="--gear-size: 420px; --gear-color: var(--coral);">
+      <div class="wrap split">
+        <div>
+          <img class="brand-logo fade-up" src="zah-logo.png" alt="Zah Brand Solutions logo">
+          <p class="eyebrow fade-up">Prepared for Derek Vitatoe &middot; WEM Studio Build</p>
+          <h1 class="fade-up">Derek, here&rsquo;s the gear to build out your studio.</h1>
+          <p class="lead fade-up">You&rsquo;ve got the show and the voice. This is the equipment I&rsquo;d put behind them &mdash; a clean, ESPN-style set that makes your briefings look broadcast. Ten picks, grouped by what they do, each one linked so you can order straight from this page. No packages, no pressure &mdash; just my recommendations.</p>
+          <ul class="checks fade-up">
+            <li>A branded, on-camera set that reads like a real broadcast desk.</li>
+            <li>The camera runs all day on wall power &mdash; no dead batteries mid-record.</li>
+            <li>Gear locked away and out of frame, with cables you never see.</li>
+            <li>Everything sourced and ready &mdash; tap any item to buy it.</li>
+          </ul>
+          <div class="cta-row fade-up">
+            <a class="button green" href="#branding">See the list &darr;</a>
+            <a class="button ghost" href="#notes">Jump to my notes &rarr;</a>
+          </div>
+          <div class="chips fade-up">
+            <span class="chip">10 recommendations</span>
+            <span class="chip">4 quick systems</span>
+            <span class="chip">2 optional calls</span>
+          </div>
+        </div>
+        <div>
+          <div class="hero-art fade-up">
+            <span class="teaser-tag">The centerpiece</span>
+            <figure>
+              <img src="assets/04-booth-facade.jpg" alt="Cedarslink BEAST-8 facade booth">
+              <figcaption>The facade booth &mdash; your on-camera desk that hides everything behind it.</figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SET & BRANDING ============ -->
+    <section class="section gear-field" id="branding" style="--gear-size: 340px; --gear-color: var(--teal);">
+      <div class="wrap">
+        <p class="eyebrow fade-up">System 01 &middot; Set &amp; Branding</p>
+        <h2 class="fade-up">Put your logo in the frame.</h2>
+        <p class="lead fade-up">A neon logo on the back wall is what makes a set read as a set. Below are two versions of the same idea &mdash; pick the one you like, or run both if you want to brand a second corner.</p>
+        <div class="prod-grid fade-up">
+          <article class="prod">
+            <div class="prod-ph"><img src="assets/01-neon-wakklia.jpg" alt="Wakklia custom logo neon sign"></div>
+            <div class="prod-body">
+              <div class="prod-meta"><span class="prod-idx">01</span><span class="tag pick">Option A</span></div>
+              <h3>Custom Logo Neon Sign &mdash; Wakklia</h3>
+              <p>A UV-printed LED neon of your WEM logo for the backdrop. Full-color, made to your artwork &mdash; the cleanest on-camera brand mark.</p>
+              <a class="button ghost prod-cta" href="https://www.amazon.com/dp/B0FCFXR2WB" target="_blank" rel="noopener">View on Amazon &rarr;</a>
+            </div>
+          </article>
+          <article class="prod">
+            <div class="prod-ph"><img src="assets/02-neon-binager.jpg" alt="Binager custom neon sign logo"></div>
+            <div class="prod-body">
+              <div class="prod-meta"><span class="prod-idx">02</span><span class="tag opt">Option B</span></div>
+              <h3>Custom Neon Sign Logo &mdash; Binager</h3>
+              <p>An alternate illuminated-acrylic take on the same logo. Same purpose, slightly different look &mdash; your call on which style fits the room.</p>
+              <a class="button ghost prod-cta" href="https://www.amazon.com/dp/B0D29CV2T3" target="_blank" rel="noopener">View on Amazon &rarr;</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CAMERA ============ -->
+    <section class="section gear-field" id="camera" style="--gear-size: 300px; --gear-color: var(--green);">
+      <div class="wrap">
+        <p class="eyebrow fade-up">System 02 &middot; Camera</p>
+        <h2 class="fade-up">Never stop for a dead battery.</h2>
+        <p class="lead fade-up">A dummy battery feeds your Canon straight from the wall, so the camera runs as long as the shoot does &mdash; no swaps, no interruptions mid-record.</p>
+        <div class="prod-grid fade-up">
+          <article class="prod">
+            <div class="prod-ph"><img src="assets/03-dummy-battery.jpg" alt="llano LP-E6 dummy battery AC power adapter kit"></div>
+            <div class="prod-body">
+              <div class="prod-meta"><span class="prod-idx">03</span></div>
+              <h3>llano LP-E6 Dummy Battery Kit</h3>
+              <p>Continuous wall power for Canon LP-E6 bodies. Drops in where the battery goes and runs off the outlet &mdash; set it and forget it.</p>
+              <a class="button ghost prod-cta" href="https://www.amazon.com/dp/B0G4PRTHCZ" target="_blank" rel="noopener">View on Amazon &rarr;</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ WORKSTATION & SEATING ============ -->
+    <section class="section gear-field" id="workstation" style="--gear-size: 380px; --gear-color: var(--blue);">
+      <div class="wrap">
+        <p class="eyebrow fade-up">System 03 &middot; Workstation &amp; Seating</p>
+        <h2 class="fade-up">The desk, the seat, and where the gear hides.</h2>
+        <p class="lead fade-up">The facade booth is the centerpiece &mdash; a clean front that conceals everything behind it. The stool gets you up to its height, and the locking cart keeps your gear secure and out of frame.</p>
+        <div class="prod-grid fade-up">
+          <article class="prod">
+            <div class="prod-ph"><img src="assets/04-booth-facade.jpg" alt="Cedarslink BEAST-8 DJ facade booth"></div>
+            <div class="prod-body">
+              <div class="prod-meta"><span class="prod-idx">04</span></div>
+              <h3>Cedarslink BEAST-8 Facade Booth</h3>
+              <p>Your on-camera surface. 46&Prime; wide, mesh top at 37&Prime; standing height. Folds flat and hides gear behind a clean front.</p>
+              <a class="button ghost prod-cta" href="https://www.amazon.com/dp/B0CR1X5WZB" target="_blank" rel="noopener">View on Amazon &rarr;</a>
+            </div>
+          </article>
+          <article class="prod">
+            <div class="prod-ph"><img src="assets/05-drafting-stool.jpg" alt="SUPERJARE adjustable rolling drafting stool"></div>
+            <div class="prod-body">
+              <div class="prod-meta"><span class="prod-idx">05</span></div>
+              <h3>SUPERJARE Drafting Stool</h3>
+              <p>Rolls and adjusts 23.6&Prime;&ndash;32.2&Prime; to meet the booth. Cushioned, 250&nbsp;lb rated, removable back &mdash; a perched setup for on camera.</p>
+              <a class="button ghost prod-cta" href="https://www.amazon.com/dp/B082F6Z98J" target="_blank" rel="noopener">View on Amazon &rarr;</a>
+            </div>
+          </article>
+          <article class="prod">
+            <div class="prod-ph"><img src="assets/06-cart-locking.jpg" alt="Portable AV cart with locking storage cabinet"></div>
+            <div class="prod-body">
+              <div class="prod-meta"><span class="prod-idx">06</span><span class="tag rec">My pick</span></div>
+              <h3>AV Cart &mdash; Locking Cabinet</h3>
+              <p>The security piece. Locks gear away, rolls, and has built-in outlets. Lives behind the booth, out of frame. This is the one I&rsquo;d get.</p>
+              <a class="button ghost prod-cta" href="https://www.amazon.com/dp/B0GPXVR6F8" target="_blank" rel="noopener">View on Amazon &rarr;</a>
+            </div>
+          </article>
+          <article class="prod">
+            <div class="prod-ph"><img src="assets/07-cart-open.jpg" alt="Open AV cart with wheels"></div>
+            <div class="prod-body">
+              <div class="prod-meta"><span class="prod-idx">07</span><span class="tag opt">Optional</span></div>
+              <h3>AV Cart &mdash; Open (No Lock)</h3>
+              <p>An open rolling cart with a keyboard tray. Only worth adding if you want a second surface for a laptop &mdash; see my notes below.</p>
+              <a class="button ghost prod-cta" href="https://www.amazon.com/dp/B0G2LL895K" target="_blank" rel="noopener">View on Amazon &rarr;</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ POWER & CABLING ============ -->
+    <section class="section gear-field" id="power" style="--gear-size: 360px; --gear-color: var(--gold);">
+      <div class="wrap">
+        <p class="eyebrow fade-up">System 04 &middot; Power &amp; Cabling</p>
+        <h2 class="fade-up">Power it once, and hide every wire.</h2>
+        <p class="lead fade-up">One surge strip runs the whole booth, gaffer tape kills the cable clutter, and a long USB-C keeps your interface tucked out of sight.</p>
+        <div class="prod-grid fade-up">
+          <article class="prod">
+            <div class="prod-ph"><img src="assets/08-surge-strip.jpg" alt="JouleLoom surge protector power strip"></div>
+            <div class="prod-body">
+              <div class="prod-meta"><span class="prod-idx">08</span></div>
+              <h3>JouleLoom Surge Protector Strip</h3>
+              <p>11 AC outlets + 6 USB (2 USB-C), 6&nbsp;ft cord, 1250W. One switch brings the whole booth and cart to life.</p>
+              <a class="button ghost prod-cta" href="https://www.amazon.com/dp/B0D3Y38XHN" target="_blank" rel="noopener">View on Amazon &rarr;</a>
+            </div>
+          </article>
+          <article class="prod">
+            <div class="prod-ph"><img src="assets/09-gaffer-tape.jpg" alt="CHUANGDANG black gaffer tape"></div>
+            <div class="prod-body">
+              <div class="prod-meta"><span class="prod-idx">09</span></div>
+              <h3>Black Gaffer Tape</h3>
+              <p>Matte, no-residue studio tape for securing and hiding cable runs. Small thing &mdash; it&rsquo;s what makes a set look finished.</p>
+              <a class="button ghost prod-cta" href="https://www.amazon.com/dp/B0DWMVTHW1" target="_blank" rel="noopener">View on Amazon &rarr;</a>
+            </div>
+          </article>
+          <article class="prod">
+            <div class="prod-ph"><img src="assets/10-usbc-cable.jpg" alt="HOTUTUKI USB-C to USB-C cable"></div>
+            <div class="prod-body">
+              <div class="prod-meta"><span class="prod-idx">10</span></div>
+              <h3>USB-C to USB-C Cable</h3>
+              <p>The audio/data run between your interface and the Mac. Long enough to keep the gear hidden and the desk clean.</p>
+              <a class="button ghost prod-cta" href="https://www.amazon.com/dp/B0GBVKQSFS" target="_blank" rel="noopener">View on Amazon &rarr;</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ NOTES ============ -->
+    <section class="section gear-field" id="notes" style="--gear-size: 340px; --gear-color: var(--coral);">
+      <div class="wrap">
+        <p class="eyebrow fade-up">A Couple Notes</p>
+        <h2 class="fade-up">Two quick calls before you order.</h2>
+        <p class="lead fade-up">Nothing complicated &mdash; just the two spots where it&rsquo;s your preference, plus one heads-up so nothing surprises you when it ships.</p>
+        <div class="findings fade-up">
+          <div class="finding"><b>Neon: one or two?</b><p>Option A (Wakklia) and Option B (Binager) are the same idea in two styles. Pick one for the main wall &mdash; unless you want to brand a second spot on set, then grab both.</p></div>
+          <div class="finding"><b>Carts: locking, open, or both?</b><p>The locking cart is the one I&rsquo;d get &mdash; it handles power and keeps your gear secure behind the booth. The open cart is only worth it if you want a second surface for a laptop.</p></div>
+          <div class="finding"><b>Heads-up on the height.</b><p>The booth top sits at 37&Prime; (standing height) and the stool maxes at 32.2&Prime;, so this is a standing / perched setup by design &mdash; not a seated desk. Wanted you to know before it ships.</p></div>
+        </div>
+        <div class="safety fade-up" style="margin-top: 26px;">
+          <b>That&rsquo;s the whole list.</b> Grab what makes sense, in whatever order fits your budget &mdash; the set still comes together even if you start with just the booth and the neon. Any questions on a pick, or want me to help set it all up on the day? I&rsquo;m a text away.
+        </div>
+        <div class="cta-row fade-up" style="margin-top: 24px;">
+          <a class="button green" href="mailto:zahbrandsolutions@gmail.com?subject=WEM%20Studio%20Build%20%E2%80%94%20question%20on%20the%20gear%20list">Have a question? Email Zah &rarr;</a>
+          <a class="button ghost" href="https://zahbrandsolutions.com" target="_blank" rel="noopener">Zah Brand Solutions</a>
+        </div>
+        <p class="small-print fade-up" style="margin-top: 22px;">Recommendations prepared by Zah Brand Solutions for Derek Vitatoe &middot; WEM &middot; July 2026. Links go to Amazon; pricing and availability are set by the seller and may change.</p>
+      </div>
+    </section>
+  </main>
+
+  <button type="button" id="edToggle" title="Edit this page">✎</button>
+  <div id="edBar" role="toolbar" aria-label="Editor actions">
+    <button type="button" class="ic" id="edUndo" title="Undo (Ctrl+Z)">↶</button>
+    <button type="button" class="ic" id="edRedo" title="Redo (Ctrl+Y)">↷</button>
+    <span class="sep"></span>
+    <span class="status" id="edStatus">Editing</span>
+    <span class="sep"></span>
+    <button type="button" class="primary" id="edSave">Save</button>
+    <button type="button" id="edReset">Reset</button>
+    <button type="button" id="edDone">Done</button>
+  </div>
+  <div id="edBubble" class="edbub" role="toolbar" aria-label="Formatting"></div>
+  <div id="edEl" class="edbub" role="toolbar" aria-label="Element controls"></div>
+
+  <script>
+  (function () {
+    "use strict";
+    const main = document.querySelector("main");
+    const EDIT_KEY = "wem-studio-canvas-edits-v1";
+    const ADMIN_HASH = "3356e18fa134247548f7dbc75c7426ccd301800ba1365dd2b553324d264396f8";
+    // Which elements become directly editable. Outermost matches win (no nested editables).
+    const EDIT_SEL = [
+      "h1","h2","h3","h4","p","li","blockquote",
+      ".chip",".eyebrow",".teaser-note",".teaser-tag",
+      ".finding b",".bcard b",".step b",".pillar b",".phase strong",".phase b",
+      ".big3 .n b",".big3 .n span",".datebox span",".sched li span",".sched li b",
+      ".step .num",".pillar b"
+    ].map(s => "main " + s).join(", ");
+
+    /* ---------- 0. apply saved edits before anything queries the DOM ---------- */
+    try {
+      const saved = localStorage.getItem(EDIT_KEY);
+      if (saved) main.innerHTML = saved;
+    } catch (e) {}
+
+    /* ---------- 1. page behaviours (progress, nav, reveal) ---------- */
+    const progress = document.querySelector(".progress");
+    const navLinks = [...document.querySelectorAll(".nav a")];
+    function updateProgress() {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      progress.style.transform = "scaleX(" + (max > 0 ? window.scrollY / max : 0) + ")";
+    }
+    function setActiveNav() {
+      const secs = document.querySelectorAll(".section");
+      let current = secs.length ? secs[0].id : "";
+      secs.forEach(s => { if (s.id && s.getBoundingClientRect().top < window.innerHeight * 0.42) current = s.id; });
+      navLinks.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + current));
+    }
+    window.addEventListener("scroll", () => { updateProgress(); setActiveNav(); if (editing) { positionBubble(); positionElBub(); } }, { passive: true });
+    function revealAll() { document.querySelectorAll(".section, .fade-up").forEach(el => el.classList.add("in-view")); }
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.classList.add("in-view"); }), { threshold: 0.15 });
+    document.querySelectorAll(".section, .fade-up").forEach(t => io.observe(t));
+    window.addEventListener("load", () => setTimeout(() => { if (!document.querySelector(".in-view")) revealAll(); }, 500));
+    setTimeout(() => { if (!document.querySelector(".in-view")) revealAll(); }, 1500);
+
+    /* ---------- 2. editor state ---------- */
+    let editing = false;
+    let undoStack = [], redoStack = [], current = null, savedRange = null, dirty = false, typingTimer = null;
+    const bar = document.getElementById("edBar");
+    const bubble = document.getElementById("edBubble");
+    const statusEl = document.getElementById("edStatus");
+
+    async function hashCreds(email, pw) {
+      const bytes = new TextEncoder().encode(email.trim().toLowerCase() + ":" + pw);
+      const digest = await crypto.subtle.digest("SHA-256", bytes);
+      return [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+    function editables() {
+      const arr = [...main.querySelectorAll(EDIT_SEL)];
+      return arr.filter(el => !arr.some(o => o !== el && o.contains(el)));
+    }
+    function setContentEditable(on) {
+      editables().forEach(el => {
+        if (on) { el.setAttribute("contenteditable", "true"); el.dataset.ed = "1"; }
+        else { el.removeAttribute("contenteditable"); delete el.dataset.ed; }
+      });
+    }
+    // A clean snapshot of the canvas: no contenteditable, all revealed.
+    function snapshot() {
+      const clone = main.cloneNode(true);
+      clone.querySelectorAll("[contenteditable]").forEach(e => { if (e.getAttribute("contenteditable") !== "false") e.removeAttribute("contenteditable"); });
+      clone.querySelectorAll("[data-ed]").forEach(e => e.removeAttribute("data-ed"));
+      clone.querySelectorAll(".ed-sel, .ed-hov").forEach(e => e.classList.remove("ed-sel", "ed-hov"));
+      clone.querySelectorAll(".fade-up").forEach(e => e.classList.add("in-view"));
+      return clone.innerHTML;
+    }
+    function applyHTML(html) {
+      main.innerHTML = html;
+      revealAll();
+      if (editing) setContentEditable(true);
+      setActiveNav();
+    }
+    function setStatus(t) { statusEl.textContent = t; }
+    function refreshBar() {
+      document.getElementById("edUndo").disabled = undoStack.length === 0;
+      document.getElementById("edRedo").disabled = redoStack.length === 0;
+      setStatus(dirty ? "Unsaved" : "Saved");
+    }
+    // Record a new change: push previous state to undo, capture new current.
+    function record() {
+      const now = snapshot();
+      if (now === current) return;
+      if (current !== null) { undoStack.push(current); if (undoStack.length > 120) undoStack.shift(); redoStack.length = 0; }
+      current = now; dirty = true; refreshBar();
+    }
+    function undo() { if (!undoStack.length) return; redoStack.push(current); current = undoStack.pop(); hideEl(); applyHTML(current); dirty = true; refreshBar(); }
+    function redo() { if (!redoStack.length) return; undoStack.push(current); current = redoStack.pop(); hideEl(); applyHTML(current); dirty = true; refreshBar(); }
+
+    /* ---------- 3. selection + bubble ---------- */
+    function selInEditable() {
+      const s = window.getSelection();
+      if (!s.rangeCount) return null;
+      let n = s.anchorNode; n = n && n.nodeType === 3 ? n.parentElement : n;
+      const host = n && n.closest ? n.closest("[contenteditable='true']") : null;
+      return host ? s.getRangeAt(0) : null;
+    }
+    function positionBubble() {
+      if (!editing || !savedRange) { bubble.classList.remove("show"); return; }
+      let rect = savedRange.getBoundingClientRect();
+      if (!rect.width && !rect.height) {
+        let n = savedRange.startContainer; n = n.nodeType === 3 ? n.parentElement : n;
+        if (n) rect = n.getBoundingClientRect();
+      }
+      bubble.classList.add("show");
+      const bw = bubble.offsetWidth, bh = bubble.offsetHeight;
+      let left = rect.left + rect.width / 2 - bw / 2;
+      left = Math.max(8, Math.min(left, window.innerWidth - bw - 8));
+      let top = rect.top - bh - 10;
+      if (top < 8) top = rect.bottom + 10;
+      bubble.style.left = left + "px";
+      bubble.style.top = top + "px";
+    }
+    function syncActive() {
+      if (!editing) return;
+      [["b","bold"],["i","italic"],["u","underline"],["s","strikeThrough"],["ul","insertUnorderedList"],["ol","insertOrderedList"]]
+        .forEach(([k, cmd]) => { const el = bubble.querySelector('[data-cmd="' + k + '"]'); if (el) { try { el.classList.toggle("on", document.queryCommandState(cmd)); } catch (e) {} } });
+    }
+    document.addEventListener("selectionchange", () => {
+      if (!editing) return;
+      const r = selInEditable();
+      if (!r) return;
+      const collapsed = window.getSelection().isCollapsed;
+      if (elSel && collapsed) return;              // element mode owns collapsed clicks
+      if (!collapsed) hideEl();                    // real text selection wins
+      savedRange = r.cloneRange(); positionBubble(); syncActive();
+    });
+    // keep selection when pressing bubble icon buttons
+    bubble.addEventListener("mousedown", e => { if (e.target.closest("button")) e.preventDefault(); });
+    document.addEventListener("mousedown", e => {
+      if (!editing) return;
+      if (e.target.closest(".edbub") || e.target.closest("#edBar")) return;
+      if (!e.target.closest("[contenteditable='true']")) bubble.classList.remove("show");
+      if (!e.target.closest("main")) hideEl();
+    });
+    function restore() { if (savedRange) { const s = window.getSelection(); s.removeAllRanges(); s.addRange(savedRange); } }
+    function exec(cmd, val) { restore(); document.execCommand("styleWithCSS", false, true); document.execCommand(cmd, false, val || null); record(); syncActive(); positionBubble(); }
+
+    /* ---------- 4. build the floating bubble ---------- */
+    function icon(p) { return '<svg viewBox="0 0 24 24">' + p + '</svg>'; }
+    function mkBtn(html, title, fn, cmdKey) {
+      const b = document.createElement("button");
+      b.type = "button"; b.innerHTML = html; b.title = title; if (cmdKey) b.dataset.cmd = cmdKey;
+      b.addEventListener("click", fn);
+      return b;
+    }
+    function sep() { const s = document.createElement("span"); s.className = "sep"; return s; }
+    function buildBubble() {
+      const row1 = document.createElement("div"); row1.className = "ed-row";
+      const row2 = document.createElement("div"); row2.className = "ed-row extra";
+      bubble.appendChild(row1); bubble.appendChild(row2);
+
+      // ── row 1: the essentials ──
+      row1.appendChild(mkBtn("B", "Bold", () => exec("bold"), "b"));
+      row1.appendChild(mkBtn("<i>I</i>", "Italic", () => exec("italic"), "i"));
+      row1.appendChild(mkBtn("<u>U</u>", "Underline", () => exec("underline"), "u"));
+      row1.appendChild(mkBtn("<s>S</s>", "Strikethrough", () => exec("strikeThrough"), "s"));
+      row1.appendChild(sep());
+      row1.appendChild(mkBtn(icon('<path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>'), "Add link", addLink));
+      // colour
+      const sw = document.createElement("label"); sw.className = "swatch"; sw.title = "Text colour";
+      const col = document.createElement("input"); col.type = "color"; col.value = "#111827";
+      col.addEventListener("input", () => { sw.style.setProperty("--sw", col.value); exec("foreColor", col.value); });
+      sw.appendChild(col); row1.appendChild(sw);
+      row1.appendChild(sep());
+      const more = mkBtn(icon('<path class="chev-p" d="M6 9l6 6 6-6"/>'), "More options", () => { bubble.classList.toggle("more"); positionBubble(); });
+      more.classList.add("chev");
+      row1.appendChild(more);
+
+      // ── row 2: everything else ──
+      const font = document.createElement("select"); font.title = "Font";
+      [["", "Font"], ["Inter, sans-serif", "Inter"], ["Georgia, serif", "Serif"], ["Arial, sans-serif", "Arial"], ["'Trebuchet MS', sans-serif", "Trebuchet"], ["'Courier New', monospace", "Mono"], ["Impact, sans-serif", "Impact"]]
+        .forEach(([v, l]) => { const o = document.createElement("option"); o.value = v; o.textContent = l; font.appendChild(o); });
+      font.addEventListener("mousedown", () => restore());
+      font.addEventListener("change", () => { if (font.value) exec("fontName", font.value); font.selectedIndex = 0; });
+      row2.appendChild(font);
+      const size = document.createElement("select"); size.title = "Size";
+      [["", "Size"], ["13px", "13"], ["15px", "15"], ["17px", "17"], ["20px", "20"], ["24px", "24"], ["30px", "30"], ["40px", "40"], ["56px", "56"], ["72px", "72"]]
+        .forEach(([v, l]) => { const o = document.createElement("option"); o.value = v; o.textContent = l; size.appendChild(o); });
+      size.addEventListener("mousedown", () => restore());
+      size.addEventListener("change", () => { if (size.value) setSize(size.value); size.selectedIndex = 0; });
+      row2.appendChild(size);
+      row2.appendChild(sep());
+      row2.appendChild(mkBtn(icon('<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/>'), "Bulleted list", () => exec("insertUnorderedList"), "ul"));
+      row2.appendChild(mkBtn(icon('<line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4M4 10h2M6 14H4v-1l2-2v-1H4"/>'), "Numbered list", () => exec("insertOrderedList"), "ol"));
+      row2.appendChild(mkBtn(icon('<line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="14" y2="12"/><line x1="4" y1="18" x2="18" y2="18"/>'), "Align left", () => exec("justifyLeft")));
+      row2.appendChild(mkBtn(icon('<line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="5" y1="18" x2="19" y2="18"/>'), "Align centre", () => exec("justifyCenter")));
+      row2.appendChild(sep());
+      row2.appendChild(mkBtn(icon('<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="1.6"/><path d="M21 15l-5-5L5 21"/>'), "Insert image", insertImage));
+      row2.appendChild(mkBtn(icon('<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 9l5 3-5 3z"/>'), "Insert video", insertVideo));
+      row2.appendChild(sep());
+      row2.appendChild(mkBtn(icon('<path d="M6 6l12 12M18 6L6 18"/>'), "Clear formatting", () => { exec("removeFormat"); exec("unlink"); }));
+    }
+    function setSize(px) {
+      restore();
+      const s = window.getSelection();
+      if (!s.rangeCount || s.isCollapsed) return;
+      const r = s.getRangeAt(0);
+      const span = document.createElement("span"); span.style.fontSize = px;
+      try { r.surroundContents(span); }
+      catch (e) {
+        document.execCommand("fontSize", false, "4");
+        main.querySelectorAll('font[size="4"]').forEach(f => { const sp = document.createElement("span"); sp.style.fontSize = px; sp.innerHTML = f.innerHTML; f.replaceWith(sp); });
+      }
+      record(); positionBubble();
+    }
+    function addLink() {
+      restore();
+      const url = prompt("Link URL (https://...)"); if (!url) return;
+      exec("createLink", url);
+      const s = window.getSelection();
+      let n = s.anchorNode; n = n && n.nodeType === 3 ? n.parentElement : n;
+      const a = n && n.closest ? n.closest("a") : null;
+      if (a) { a.target = "_blank"; a.rel = "noopener"; }
+      record();
+    }
+    function insertHTMLAtCaret(html) { restore(); document.execCommand("insertHTML", false, html); record(); positionBubble(); }
+    function insertImage() {
+      const url = prompt("Paste an image URL, or leave blank to upload from your computer:");
+      if (url === null) return;
+      if (url.trim()) { insertHTMLAtCaret('<img class="ed-img" src="' + url.trim().replace(/"/g, "&quot;") + '" alt="">'); return; }
+      const inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*";
+      inp.addEventListener("change", () => {
+        const f = inp.files[0]; if (!f) return;
+        const rd = new FileReader();
+        rd.onload = () => insertHTMLAtCaret('<img class="ed-img" src="' + rd.result + '" alt="">');
+        rd.readAsDataURL(f);
+      });
+      inp.click();
+    }
+    function insertVideo() {
+      const url = prompt("Paste a video link (YouTube, Vimeo, or a direct .mp4):");
+      if (!url) return;
+      const u = url.trim(); let embed = "";
+      let m = u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{11})/);
+      if (m) embed = '<iframe src="https://www.youtube.com/embed/' + m[1] + '" allowfullscreen></iframe>';
+      else if ((m = u.match(/vimeo\.com\/(\d+)/))) embed = '<iframe src="https://player.vimeo.com/video/' + m[1] + '" allowfullscreen></iframe>';
+      else if (/\.(mp4|webm|ogg)(\?|$)/i.test(u)) embed = '<video controls src="' + u.replace(/"/g, "&quot;") + '"></video>';
+      else embed = '<iframe src="' + u.replace(/"/g, "&quot;") + '" allowfullscreen></iframe>';
+      insertHTMLAtCaret('<div class="ed-video" contenteditable="false">' + embed + "</div><p><br></p>");
+    }
+
+    /* ---------- 4b. element (widget) builder ---------- */
+    const elBub = document.getElementById("edEl");
+    const WIDGET_SEL = [
+      "img", ".ed-video", "a.button", "button", ".prod", ".site-teaser",
+      ".bcard", ".finding", ".flag", ".step", ".pillar", ".path", ".phase",
+      ".big3 .n", ".anchor-strip", ".safety", ".headsup", "details.acc",
+      ".datebox", ".close-box", ".chips", ".checks", ".section"
+    ].map(s => "main " + s).join(", ");
+    let elSel = null;
+
+    function labelFor(el) {
+      if (el.tagName === "IMG") return "Image";
+      if (el.classList.contains("ed-video")) return "Video";
+      if (el.tagName === "A" || el.tagName === "BUTTON") return "Button";
+      if (el.classList.contains("section")) return "Section";
+      return "Block";
+    }
+    function hideEl() {
+      if (elSel) elSel.classList.remove("ed-sel");
+      elSel = null;
+      elBub.classList.remove("show", "more");
+    }
+    function positionElBub() {
+      if (!editing || !elSel) { elBub.classList.remove("show"); return; }
+      const rect = elSel.getBoundingClientRect();
+      elBub.classList.add("show");
+      const bw = elBub.offsetWidth, bh = elBub.offsetHeight;
+      let left = rect.left + rect.width / 2 - bw / 2;
+      left = Math.max(8, Math.min(left, window.innerWidth - bw - 8));
+      let top = rect.top - bh - 10;
+      if (top < 8) top = Math.min(rect.top + 10, window.innerHeight - bh - 8);
+      elBub.style.left = left + "px";
+      elBub.style.top = top + "px";
+    }
+    function selectEl(el) {
+      bubble.classList.remove("show");
+      if (elSel) elSel.classList.remove("ed-sel");
+      el.classList.remove("ed-hov");
+      elSel = el; el.classList.add("ed-sel");
+      buildElBub(); positionElBub();
+    }
+    function elRecord() { record(); positionElBub(); }
+    function moveEl(dir) {
+      if (!elSel) return;
+      const sib = dir < 0 ? elSel.previousElementSibling : elSel.nextElementSibling;
+      if (!sib) return;
+      if (dir < 0) sib.before(elSel); else sib.after(elSel);
+      elSel.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      elRecord();
+    }
+    function dupEl() {
+      if (!elSel) return;
+      const c = elSel.cloneNode(true);
+      c.classList.remove("ed-sel");
+      elSel.after(c); elRecord();
+    }
+    function delEl() {
+      if (!elSel) return;
+      const t = elSel; hideEl(); t.remove(); record();
+    }
+    function alignEl(mode) {
+      if (!elSel) return;
+      if (elSel.tagName === "IMG" || elSel.classList.contains("ed-video")) elSel.style.display = "block";
+      elSel.style.marginLeft = mode === "l" ? "0" : "auto";
+      elSel.style.marginRight = mode === "r" ? "0" : "auto";
+      if (mode === "l") elSel.style.marginRight = "auto";
+      if (mode === "r") elSel.style.marginLeft = "auto";
+      elRecord();
+    }
+    function replaceImg() {
+      if (!elSel || elSel.tagName !== "IMG") return;
+      const url = prompt("Paste the new image URL, or leave blank to upload:");
+      if (url === null) return;
+      if (url.trim()) { elSel.src = url.trim(); elRecord(); return; }
+      const inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*";
+      inp.addEventListener("change", () => {
+        const f = inp.files[0]; if (!f) return;
+        const rd = new FileReader();
+        rd.onload = () => { elSel.src = rd.result; elRecord(); };
+        rd.readAsDataURL(f);
+      });
+      inp.click();
+    }
+    function buildElBub() {
+      elBub.innerHTML = "";
+      const row1 = document.createElement("div"); row1.className = "ed-row";
+      const row2 = document.createElement("div"); row2.className = "ed-row extra";
+      elBub.appendChild(row1); elBub.appendChild(row2);
+
+      const lab = document.createElement("span"); lab.className = "lab"; lab.textContent = labelFor(elSel);
+      row1.appendChild(lab);
+      row1.appendChild(sep());
+      row1.appendChild(mkBtn(icon('<path d="M12 19V5M5 12l7-7 7 7"/>'), "Move up", () => moveEl(-1)));
+      row1.appendChild(mkBtn(icon('<path d="M12 5v14M19 12l-7 7-7-7"/>'), "Move down", () => moveEl(1)));
+      row1.appendChild(mkBtn(icon('<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>'), "Duplicate", dupEl));
+      row1.appendChild(mkBtn(icon('<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/>'), "Delete", () => { if (confirm("Delete this " + labelFor(elSel).toLowerCase() + "?")) delEl(); }));
+      row1.appendChild(sep());
+      const more = mkBtn(icon('<path d="M6 9l6 6 6-6"/>'), "More options", () => { elBub.classList.toggle("more"); positionElBub(); });
+      more.classList.add("chev");
+      row1.appendChild(more);
+
+      // width (responsive %, never fixed px)
+      const wLab = document.createElement("span"); wLab.className = "lab"; wLab.textContent = "W";
+      row2.appendChild(wLab);
+      const w = document.createElement("input"); w.type = "range"; w.min = "15"; w.max = "100"; w.title = "Width (%)";
+      w.value = parseInt(elSel.style.width) || 100;
+      w.addEventListener("input", () => {
+        elSel.style.width = w.value + "%"; elSel.style.maxWidth = "100%";
+        if (elSel.tagName === "IMG") elSel.style.height = "auto";
+        positionElBub();
+      });
+      w.addEventListener("change", elRecord);
+      row2.appendChild(w);
+      const auto = mkBtn("A", "Auto width", () => { elSel.style.width = ""; elSel.style.maxWidth = ""; w.value = 100; elRecord(); });
+      auto.classList.add("txt"); row2.appendChild(auto);
+      row2.appendChild(sep());
+      // radius (reshape)
+      const rad = document.createElement("select"); rad.title = "Corner shape";
+      [["", "Shape"], ["0px", "Square"], ["8px", "Soft"], ["16px", "Round"], ["28px", "Rounder"], ["999px", "Pill"], ["50%", "Circle"]]
+        .forEach(([v, l]) => { const o = document.createElement("option"); o.value = v; o.textContent = l; rad.appendChild(o); });
+      rad.addEventListener("change", () => { if (rad.value !== "") { elSel.style.borderRadius = rad.value; if (rad.value === "50%" && elSel.tagName === "IMG") elSel.style.objectFit = "cover"; elRecord(); } rad.selectedIndex = 0; });
+      row2.appendChild(rad);
+      // background colour
+      const sw = document.createElement("label"); sw.className = "swatch"; sw.title = "Background colour"; sw.style.setProperty("--swch", '"◧"');
+      const col = document.createElement("input"); col.type = "color"; col.value = "#ffffff";
+      col.addEventListener("input", () => { sw.style.setProperty("--sw", col.value); elSel.style.background = col.value; });
+      col.addEventListener("change", elRecord);
+      sw.appendChild(col); row2.appendChild(sw);
+      const noFill = mkBtn(icon('<circle cx="12" cy="12" r="9"/><path d="M5.5 5.5l13 13"/>'), "Remove background", () => { elSel.style.background = ""; elRecord(); });
+      row2.appendChild(noFill);
+      row2.appendChild(sep());
+      row2.appendChild(mkBtn(icon('<line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="14" y2="12"/><line x1="4" y1="18" x2="18" y2="18"/>'), "Align left", () => alignEl("l")));
+      row2.appendChild(mkBtn(icon('<line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="5" y1="18" x2="19" y2="18"/>'), "Align centre", () => alignEl("c")));
+      row2.appendChild(mkBtn(icon('<line x1="4" y1="6" x2="20" y2="6"/><line x1="10" y1="12" x2="20" y2="12"/><line x1="6" y1="18" x2="20" y2="18"/>'), "Align right", () => alignEl("r")));
+      // type-specific
+      if (elSel.tagName === "IMG") {
+        row2.appendChild(sep());
+        const rep = mkBtn("Replace", "Replace image", replaceImg); rep.classList.add("txt");
+        row2.appendChild(rep);
+      }
+      if (elSel.tagName === "A" || elSel.tagName === "BUTTON") {
+        row2.appendChild(sep());
+        const txt = mkBtn("Text", "Edit button text", () => { const v = prompt("Button text:", elSel.textContent.trim()); if (v !== null && v.trim()) { elSel.textContent = v.trim(); elRecord(); } }); txt.classList.add("txt");
+        row2.appendChild(txt);
+        if (elSel.tagName === "A") {
+          const lnk = mkBtn("Link", "Edit link URL", () => { const v = prompt("Link URL:", elSel.getAttribute("href") || "https://"); if (v !== null && v.trim()) { elSel.setAttribute("href", v.trim()); elSel.target = "_blank"; elSel.rel = "noopener"; elRecord(); } }); lnk.classList.add("txt");
+          row2.appendChild(lnk);
+        }
+      }
+      // climb to parent widget
+      const p = elSel.parentElement && elSel.parentElement.closest(WIDGET_SEL);
+      if (p) {
+        row2.appendChild(sep());
+        const up = mkBtn("Parent", "Select the containing block", () => selectEl(p)); up.classList.add("txt");
+        row2.appendChild(up);
+      }
+    }
+    // keep clicks inside the element bubble from stealing focus
+    elBub.addEventListener("mousedown", e => { if (e.target.closest("button")) e.preventDefault(); });
+
+    // hover affordance + click-to-select
+    main.addEventListener("mouseover", e => {
+      if (!editing) return;
+      document.querySelectorAll(".ed-hov").forEach(x => x.classList.remove("ed-hov"));
+      if (e.target.closest("[contenteditable='true']")) return;
+      const w = e.target.closest(WIDGET_SEL);
+      if (w && w !== elSel) w.classList.add("ed-hov");
+    });
+    main.addEventListener("mouseleave", () => document.querySelectorAll(".ed-hov").forEach(x => x.classList.remove("ed-hov")));
+
+    /* ---------- 5. mode + bar wiring ---------- */
+    function enterEditing() {
+      editing = true; document.body.classList.add("editing");
+      setContentEditable(true);
+      current = snapshot(); undoStack = []; redoStack = []; dirty = false;
+      refreshBar();
+    }
+    function exitEditing() {
+      editing = false; document.body.classList.remove("editing");
+      setContentEditable(false);
+      bubble.classList.remove("show"); savedRange = null;
+      hideEl();
+      document.querySelectorAll(".ed-hov").forEach(x => x.classList.remove("ed-hov"));
+    }
+    document.getElementById("edToggle").addEventListener("click", async () => {
+      if (sessionStorage.getItem("wem-studio-admin") !== "true") {
+        const email = prompt("Admin email"); if (!email) return;
+        const pw = prompt("Admin password"); if (!pw) return;
+        if (await hashCreds(email, pw) !== ADMIN_HASH) { alert("Login failed."); return; }
+        sessionStorage.setItem("wem-studio-admin", "true");
+      }
+      enterEditing();
+    });
+    document.getElementById("edDone").addEventListener("click", () => {
+      if (dirty && !confirm("You have unsaved changes. Leave edit mode anyway? (Save first to keep them.)")) return;
+      exitEditing();
+    });
+    document.getElementById("edSave").addEventListener("click", () => {
+      try { localStorage.setItem(EDIT_KEY, snapshot()); dirty = false; refreshBar(); setStatus("Saved"); }
+      catch (e) { alert("Could not save (storage full). Large embedded images can exceed the browser limit."); }
+    });
+    document.getElementById("edReset").addEventListener("click", () => {
+      if (!confirm("Reset the page to the original and discard all saved edits?")) return;
+      localStorage.removeItem(EDIT_KEY); location.reload();
+    });
+    document.getElementById("edUndo").addEventListener("click", undo);
+    document.getElementById("edRedo").addEventListener("click", redo);
+
+    // typing -> debounced record
+    main.addEventListener("input", () => {
+      if (!editing) return;
+      dirty = true; setStatus("Unsaved");
+      clearTimeout(typingTimer); typingTimer = setTimeout(record, 450);
+    });
+    // click resolution: links never navigate; images/videos/buttons select directly;
+    // clicks on a block's padding (not its text) select the block; text clicks stay text.
+    main.addEventListener("click", e => {
+      if (!editing) return;
+      const a = e.target.closest("a"); if (a) e.preventDefault();
+      const direct = e.target.closest("main img, main .ed-video, main a.button, main button");
+      if (direct) { selectEl(direct); return; }
+      if (e.target.closest("[contenteditable='true']")) { hideEl(); return; }
+      const w = e.target.closest(WIDGET_SEL);
+      if (w) selectEl(w); else hideEl();
+    });
+    // keyboard shortcuts
+    document.addEventListener("keydown", e => {
+      if (!editing) return;
+      const typing = document.activeElement && document.activeElement.closest && document.activeElement.closest("[contenteditable='true'], input, select, textarea");
+      if ((e.key === "Delete" || e.key === "Backspace") && elSel && !typing) { e.preventDefault(); delEl(); return; }
+      if (e.key === "Escape" && elSel) { hideEl(); return; }
+      if (!(e.ctrlKey || e.metaKey)) return;
+      const k = e.key.toLowerCase();
+      if (k === "z" && !e.shiftKey) { e.preventDefault(); undo(); }
+      else if ((k === "z" && e.shiftKey) || k === "y") { e.preventDefault(); redo(); }
+      else if (k === "s") { e.preventDefault(); document.getElementById("edSave").click(); }
+    });
+
+    buildBubble();
+    updateProgress();
+    setActiveNav();
+  })();
+  </script>
+</body>
+</html>
